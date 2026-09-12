@@ -141,6 +141,11 @@
     .difficulty-button:disabled:not([aria-pressed="true"]){opacity:.4}
     .difficulty-hint{min-height:15px;font-size:10px;line-height:1.6;color:var(--subtle);margin:9px 0 0}
     .leaderboard-section .section-label .icon{color:var(--lime)}
+    .board-tabs{display:grid;grid-template-columns:1fr 1fr;border:1px solid #3b3344;border-radius:4px;padding:3px;gap:3px;margin-top:17px}
+    .board-tab{border:0;border-radius:2px;background:none;color:#9a8daa;height:29px;font-family:var(--mono);font-size:8px;letter-spacing:.45px;padding:0 2px;min-width:0;white-space:nowrap;transition:background .2s,color .2s}
+    .board-tab:hover{background:#28212f;color:#e1d6ef}
+    .board-tab[aria-pressed="true"]{background:var(--purple);color:#0a2530;font-weight:700}
+    .board-tab:disabled{opacity:.4}
     .leaderboard{border-collapse:collapse;width:100%;font-family:var(--mono);margin-top:13px;table-layout:fixed}
     .leaderboard th{text-align:left;font-size:7px;letter-spacing:.9px;font-weight:400;color:var(--subtle);padding:0 0 8px}
     .leaderboard th:first-child{width:30px}
@@ -396,10 +401,11 @@
           </section>
 
           <section class="side-section leaderboard-section">
-            <h2 class="section-label"><span class="label-main"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>LOCAL LEGENDS</span><span class="section-number">TOP 5</span></h2>
-            <table class="leaderboard" aria-label="Five highest local scores"><thead><tr><th scope="col">#</th><th scope="col">PILOT</th><th scope="col">SCORE</th></tr></thead><tbody id="leaderboard-body"></tbody></table>
+            <h2 class="section-label"><span class="label-main"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>LEADERBOARD</span><span class="section-number">TOP 5</span></h2>
+            <div class="board-tabs" role="group" aria-label="Leaderboard source"><button class="board-tab" id="board-local" aria-pressed="true">LOCAL</button><button class="board-tab" id="board-global" aria-pressed="false">GLOBAL</button></div>
+            <table class="leaderboard" aria-label="Five highest scores"><thead><tr><th scope="col">#</th><th scope="col">PILOT</th><th scope="col">SCORE</th></tr></thead><tbody id="leaderboard-body"></tbody></table>
             <p class="storage-note"><svg class="icon" aria-hidden="true"><use href="#i-drive"/></svg><span id="storage-note">Saved on this device. Make it count.</span></p>
-            <p class="network-badge" id="network-badge" data-online="false"><span class="status-dot" aria-hidden="true"></span>GLOBAL LEADERBOARD · COMING SOON</p>
+            <p class="network-badge" id="network-badge" data-online="false"><span class="status-dot" aria-hidden="true"></span><span id="network-note">GLOBAL LEADERBOARD · CONNECTING…</span></p>
           </section>
         </aside>
       </div>

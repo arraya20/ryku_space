@@ -10,7 +10,9 @@ const requiredFiles = [
   '_headers',
   '_redirects',
   'src/main.js',
-  'assets/ryku-player.png'
+  'assets/ryku-player.png',
+  'functions/api/scores.js',
+  'schema.sql'
 ];
 
 for (const file of requiredFiles) {

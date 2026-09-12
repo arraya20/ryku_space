@@ -154,20 +154,71 @@
   const savedDifficulty = storage.get('difficulty', 'classic');
   let selectedDifficulty = Object.hasOwn(DIFFICULTIES, savedDifficulty) ? savedDifficulty : 'classic';
   let autoFire = storage.get('autofire', false) === true;
+  // Global leaderboard (Cloudflare D1 via /api/scores). Falls back to local when offline.
+  let globalScores = [];
+  let boardSource = 'local';
+  let globalOnline = false;
+  const syncedRuns = new Set();
+  function updateNetworkBadge() {
+    $('network-badge').dataset.online = String(globalOnline);
+    $('network-note').textContent = globalOnline ? 'GLOBAL LEADERBOARD · LIVE' : 'GLOBAL LEADERBOARD · OFFLINE';
+  }
+  function loadGlobalScores() {
+    fetch('./api/scores?limit=5').then(response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }).then(data => {
+      globalScores = (Array.isArray(data.scores) ? data.scores : []).slice(0, 5)
+        .map(entry => ({ id: String(entry.id || ''), name: cleanName(entry.name), score: Math.floor(Number(entry.score) || 0), wave: Math.max(1, Math.floor(Number(entry.wave)) || 1), date: Number(entry.date) || 0, mode: Object.hasOwn(DIFFICULTIES, entry.mode) ? entry.mode : 'classic' }));
+      globalOnline = true;
+    }).catch(() => { globalOnline = false; })
+      .finally(() => {
+        updateNetworkBadge();
+        $('board-global').disabled = !globalOnline;
+        if (boardSource === 'global') renderLeaderboard(game.entryId);
+      });
+  }
+  function submitGlobalScore(entry) {
+    if (!entry || syncedRuns.has(entry.id)) return;
+    syncedRuns.add(entry.id);
+    return fetch('./api/scores', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ id: entry.id, name: entry.name, score: entry.score, wave: entry.wave, mode: entry.mode })
+    }).then(response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }).then(data => {
+      globalOnline = true; updateNetworkBadge();
+      loadGlobalScores();
+      const rank = Number(data.rank);
+      if (Number.isFinite(rank)) game.setStatus(`SYNCED TO GLOBAL BOARD — WORLD RANK #${rank}`, 4);
+      return true;
+    }).catch(() => {
+      globalOnline = false; updateNetworkBadge();
+      syncedRuns.delete(entry.id);
+      game.setStatus('GLOBAL SYNC OFFLINE — SAVED LOCALLY', 3);
+      return false;
+    });
+  }
    function renderLeaderboard(activeId = '') {
     const body = $('leaderboard-body');
+    const entries = boardSource === 'global' ? globalScores : highScores;
+    const isGlobal = boardSource === 'global';
     body.replaceChildren();
     for (let i = 0; i < 5; i++) {
-      const entry = highScores[i];
+      const entry = entries[i];
       const row = document.createElement('tr');
       if (!entry) row.className = 'empty';
       else if (entry.id === activeId) row.className = 'is-you';
-        const values = [String(i + 1).padStart(2, '0'), entry ? entry.name : (i === 0 ? 'YOUR NAME HERE' : '---'), entry ? formatScore(entry.score) : '------'];
+        const values = [String(i + 1).padStart(2, '0'), entry ? entry.name : (i === 0 ? (isGlobal ? 'BE THE FIRST' : 'YOUR NAME HERE') : '---'), entry ? formatScore(entry.score) : '------'];
       values.forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.appendChild(cell); });
         if (entry) row.title = `Wave ${entry.wave} / ${({ chill: 'Chill', classic: 'Classic', chaos: 'Chaos' })[entry.mode] || 'Classic'} mode`;
       body.appendChild(row);
     }
-        $('storage-note').textContent = persistentStorage ? 'Saved on this device. Make it count.' : 'Storage unavailable. Scores last this session.';
+        $('storage-note').textContent = isGlobal
+          ? (globalOnline ? 'Synced live from every pilot.' : 'Global board offline right now.')
+          : (persistentStorage ? 'Saved on this device. Make it count.' : 'Storage unavailable. Scores last this session.');
   }
    function pilotStats() {
     const best = highScores[0] || { score: 0, wave: 1 };
@@ -916,6 +967,14 @@
     $('difficulty-hint').textContent = locked ? `${labels[selectedDifficulty]} mode. Locked in for this flight.` : DIFFICULTIES[selectedDifficulty].hint;
   }
    const game = new Game();
+  document.querySelectorAll('.board-tab').forEach(button => button.addEventListener('click', () => {
+    if (button.disabled || button.getAttribute('aria-pressed') === 'true') return;
+    boardSource = button.id === 'board-global' ? 'global' : 'local';
+    document.querySelectorAll('.board-tab').forEach(tab => tab.setAttribute('aria-pressed', String(tab === button)));
+    renderLeaderboard(game.entryId);
+    sound.ready(); sound.play('click');
+  }));
+  updateNetworkBadge(); loadGlobalScores();
   renderLeaderboard(); updateSoundButton(); updateDifficultyUI(); updatePilotCard();
   $('autofire-button').setAttribute('aria-checked', String(autoFire));
    $('start-button').addEventListener('click', () => game.start());
@@ -955,6 +1014,7 @@
     const entry = highScores.find(score => score.id === game.entryId);
     if (entry) { entry.name = pilotName; storage.set('scores.v1', highScores); }
     renderLeaderboard(game.entryId);
+    if (entry) submitGlobalScore(entry);
     $('save-score-button').textContent = 'SAVED'; $('save-score-button').disabled = true;
     $('announcer').textContent = `Score saved as ${pilotName}.`;
     sound.ready(); sound.play('click'); $('play-again-button').focus({ preventScroll: true });

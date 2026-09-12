@@ -14,6 +14,11 @@ const types = {
 const server = createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
+    if (url.pathname === '/api/scores') {
+      response.writeHead(200, { 'content-type': 'application/json' });
+      response.end(JSON.stringify({ scores: [] }));
+      return;
+    }
     const path = url.pathname === '/' ? '/index.html' : url.pathname;
     const file = normalize(join(process.cwd(), `.${path}`));
     if (!file.startsWith(process.cwd())) throw new Error('Path traversal');
