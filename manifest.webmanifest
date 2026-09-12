@@ -1,0 +1,19 @@
+{
+  "name": "Ryku Space",
+  "short_name": "Ryku Space",
+  "description": "Arcade luar angkasa bergaya Raiku dengan visual neon jungle.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#07120f",
+  "theme_color": "#07120f",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

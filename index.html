@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#07120f">
+  <meta name="description" content="Ryku Space — a Raiku-style space arcade with endless waves, power-ups, local scores, and neon jungle visuals.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ryku Space — Neon Jungle Orbit">
+  <meta property="og:description" content="A Raiku-style space arcade with endless waves, power-ups, and local scores.">
+  <title>Ryku Space — Neon Jungle Orbit</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <style>
+    :root{--bg:#07120f;--surface:#0b1a16;--line:#204d3f;--text:#effaf4;--muted:#90a79d;--subtle:#6a8277;--lime:#73f7a1;--purple:#59d6ff;--pink:#ff9bd0;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace;--sans:system-ui,-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color-scheme:dark}
+    *{box-sizing:border-box}
+    html{min-width:320px;scroll-behavior:smooth;overflow-x:hidden}
+    body{margin:0;background:radial-gradient(1100px 520px at 88% -8%,#14402e59,transparent 62%),radial-gradient(880px 480px at -12% 108%,#241a3d4d,transparent 58%),var(--bg);background-attachment:fixed;color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    ::selection{background:var(--lime);color:#07120f}
+    ::-webkit-scrollbar{width:10px;height:10px}
+    ::-webkit-scrollbar-track{background:transparent}
+    ::-webkit-scrollbar-thumb{background:#1d352b;border-radius:6px;border:2px solid var(--bg)}
+    ::-webkit-scrollbar-thumb:hover{background:#2a4d3d}
+    button,input{font:inherit}
+    button{cursor:pointer;color:inherit}
+    button:disabled{cursor:not-allowed}
+    button,a,input{-webkit-tap-highlight-color:transparent}
+    button:focus-visible,a:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--lime);outline-offset:5px}
+    [hidden]{display:none!important}
+    svg{display:block}
+    .icon{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:square;stroke-linejoin:miter}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .shell{width:calc(100% - 96px);max-width:1328px;margin-inline:auto}
+    .site-header{height:87px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:24px;animation:arrive .65s ease both}
+    .brand{display:flex;align-items:center;gap:12px;flex-shrink:0}
+    .brand-mark{width:28px;height:30px;color:var(--lime)}
+    .brand-wordmark{width:167px;height:15px;color:var(--text)}
+    .header-tagline{font-family:var(--mono);font-size:9px;letter-spacing:1.7px;color:var(--subtle);margin:0 auto 0 24px}
+    .header-actions{display:flex;align-items:center;gap:28px}
+    .nav-button{display:flex;align-items:center;gap:9px;border:0;background:none;padding:10px 0;font-family:var(--mono);font-size:10px;letter-spacing:.6px;white-space:nowrap;color:#b7d2c6;transition:color .2s}
+    .nav-button:hover{color:var(--lime)}
+    .nav-button .icon{width:16px;height:16px}
+    .sound-button .icon{color:var(--lime)}
+    .sound-button[aria-pressed="false"] .icon{color:var(--subtle)}
+    main{padding-top:30px}
+    .intro{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:24px;gap:24px;animation:arrive .7s .07s ease both}
+    .eyebrow{font-family:var(--mono);font-size:9px;letter-spacing:1.5px;color:var(--purple);text-transform:uppercase}
+    .intro .eyebrow{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+    .tiny-cross{display:inline-block;position:relative;width:9px;height:9px;color:var(--lime);flex-shrink:0}
+    .tiny-cross:before,.tiny-cross:after{content:'';position:absolute;background:currentColor}
+    .tiny-cross:before{width:9px;height:3px;top:3px;left:0}
+    .tiny-cross:after{height:9px;width:3px;top:0;left:3px}
+    h1{font-size:30px;line-height:1.2;font-weight:500;letter-spacing:-1.25px;margin:0}
+    .online-status{display:flex;align-items:center;gap:8px;margin-bottom:4px;font-family:var(--mono);font-size:9px;letter-spacing:1.1px;color:var(--muted);white-space:nowrap}
+    .status-dot{height:5px;width:5px;display:inline-block;background:var(--lime);box-shadow:0 0 8px #73f7a122;flex-shrink:0}
+    .pilot-card{border:1px solid #204d3f;border-radius:9px;background:linear-gradient(160deg,#0d231c,#0b1a16 70%);padding:18px;margin-bottom:22px}
+    .pilot-card-header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px}
+    .pilot-card-title{font-family:var(--mono);font-size:9px;letter-spacing:1.4px;color:#c5ded1}
+    .pilot-rank{font-family:var(--mono);font-size:9px;color:var(--lime);letter-spacing:.6px}
+    .pilot-form{display:flex;gap:10px}
+    .pilot-input{flex:1;min-width:0;height:44px;padding:0 13px;border:1px solid #204d3f;border-radius:4px;background:#07120f;color:var(--text);font-family:var(--mono);font-size:11px;letter-spacing:.8px;text-transform:uppercase}
+    .pilot-input::placeholder{color:#6a8277;text-transform:none}
+    .pilot-input:focus{border-color:var(--lime);outline:none}
+    .pilot-save{height:44px;padding:0 18px;border:0;border-radius:4px;background:var(--lime);color:#243117;font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.7px}
+    .pilot-save:hover{background:#8dffbb}
+    .pilot-meta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:15px}
+    .pilot-meta div{border-left:2px solid #204d3f;padding-left:10px}
+    .pilot-meta span{display:block;font-family:var(--mono);font-size:7px;color:#6a8277;letter-spacing:1.2px}
+    .pilot-meta strong{display:block;font-family:var(--mono);font-size:13px;color:#c5ded1;margin-top:5px}
+    .arcade-layout{display:grid;grid-template-columns:minmax(0,1fr) 254px;gap:30px;align-items:start}
+    .game-console{min-width:0;border:1px solid #332c3d;border-radius:9px;overflow:hidden;background:var(--surface);animation:arrive .8s .12s ease both;position:relative;box-shadow:0 28px 70px -30px #000000b3}
+    .hud{height:75px;display:flex;align-items:center;padding:0 26px;gap:30px;border-bottom:1px solid #204d3f;background:#0b1f19}
+    .hud-stat{display:flex;flex-direction:column;gap:4px;min-width:73px}
+    .hud-label{font-family:var(--mono);font-size:8px;line-height:1.5;letter-spacing:1.4px;color:var(--muted)}
+    .hud-value{font-family:var(--mono);font-weight:700;font-size:20px;line-height:1.3;letter-spacing:1px;font-variant-numeric:tabular-nums}
+    .hud-best .hud-value{color:var(--lime)}
+    .hud-wave{margin-left:auto;min-width:45px}
+    .hud-wave .hud-value{color:var(--purple)}
+    .hud-lives{min-width:74px}
+    .lives-icons{display:flex;gap:6px;height:26px;align-items:center;color:var(--lime)}
+    .life-icon{width:18px;height:20px;transition:opacity .25s,transform .3s}
+    .life-icon.lost{opacity:.14;transform:scale(.85)}
+    .hud-actions{display:flex;gap:7px;margin-left:0}
+    .icon-button{border:1px solid #38303f;background:transparent;border-radius:4px;width:32px;height:32px;display:grid;place-items:center;color:#aaa0b8;transition:background .18s,color .18s,border-color .18s}
+    .icon-button:hover{background:#24202c;color:var(--lime);border-color:#6a7450}
+    .icon-button:disabled{opacity:.35;background:none;border-color:#38303f;color:#aaa0b8}
+    .icon-button .icon{height:15px;width:15px}
+    .stage{position:relative;width:100%;height:510px;background:#100e19;overflow:hidden;isolation:isolate}
+    #game-canvas{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none;outline-offset:-4px}
+    .stage:after{content:'';position:absolute;z-index:7;inset:0;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0,transparent 3px,#00000014 3px,#00000014 4px);box-shadow:inset 0 0 90px 8px #07060b55;opacity:.68}
+    .screen{position:absolute;inset:0;z-index:5;display:flex;justify-content:center;align-items:center;text-align:center;padding:24px;background:transparent}
+    .start-content{display:flex;flex-direction:column;align-items:center;transform:translateY(-12px);width:100%;animation:screen-in .55s ease both}
+    .menu-eyebrow{font-family:var(--mono);font-size:8px;letter-spacing:2.7px;color:#ab99c2;display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:22px}
+    .menu-eyebrow:before,.menu-eyebrow:after{content:'';width:16px;height:1px;background:#6a537f}
+    .game-title{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px;color:var(--lime);filter:drop-shadow(0 5px 0 #596641) drop-shadow(0 9px 16px #caff6520);animation:title-float 5s ease-in-out infinite}
+    .title-star{width:219px;height:auto}
+    .title-blaster{width:390px;height:auto;max-width:100%}
+    .menu-subtitle{font-size:12px;line-height:1.6;letter-spacing:.25px;color:#b1a4c2;margin:23px 0 24px}
+    .primary-button{height:48px;min-width:212px;border:1px solid #e1ff9f;border-radius:4px;background:var(--lime);color:#1d2712;display:inline-flex;align-items:center;justify-content:center;gap:14px;padding:0 22px;font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:1px;box-shadow:0 4px 0 #738f3d;transition:background .18s,transform .18s,box-shadow .18s;position:relative;z-index:8}
+    .primary-button:hover{background:#e0ff9f;transform:translateY(-2px);box-shadow:0 6px 0 #738f3d,0 0 30px #caff6514}
+    .primary-button:active{transform:translateY(3px);box-shadow:0 1px 0 #738f3d}
+    .primary-button .icon{height:13px;width:13px;stroke-width:2}
+    .primary-button .play-solid{fill:currentColor;stroke:none;width:11px;height:11px;transition:transform .2s}
+    .primary-button:hover .play-solid{transform:translateX(2px)}
+    .key-hint{font-family:var(--mono);font-size:8px;letter-spacing:.3px;color:#877991;margin:17px 0 0;display:flex;align-items:center;gap:5px}
+    .key-hint kbd{font:inherit;color:#baacca;border:1px solid #50405f;border-radius:2px;padding:1px 4px}
+    .key-hint .blink{width:4px;height:7px;background:var(--lime);margin-left:3px;animation:blink 1.3s steps(1) infinite}
+    .game-footer{height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-top:1px solid #204d3f;gap:12px}
+    .auto-toggle{display:flex;align-items:center;gap:9px;border:0;background:none;padding:6px 0;font-family:var(--mono);font-size:8px;letter-spacing:.8px;color:#aca3b7}
+    .switch-track{width:26px;height:14px;background:#312b39;border:1px solid #463c51;border-radius:3px;padding:2px;transition:background .2s,border-color .2s}
+    .switch-thumb{display:block;height:8px;width:8px;background:#91839f;border-radius:1px;transition:transform .2s,background .2s}
+    .auto-toggle[aria-checked="true"] .switch-track{background:#28321d;border-color:#6d8748}
+    .auto-toggle[aria-checked="true"] .switch-thumb{transform:translateX(11px);background:var(--lime)}
+    .console-status{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:8px;letter-spacing:.8px;color:#978aa5;min-width:0}
+    .console-status .status-dot{width:4px;height:4px;background:#a796bd}
+    .console-status[data-state="PLAYING"] .status-dot{background:var(--lime);animation:blink 2s steps(1) infinite}
+    .console-status[data-state="GAME_OVER"] .status-dot{background:var(--pink)}
+    .console-status[data-state="PAUSED"] .status-dot{background:#e4c584}
+    .fps{font-family:var(--mono);font-size:8px;color:var(--subtle);letter-spacing:.7px}
+    .sidebar{padding-top:4px;animation:arrive .8s .22s ease both}
+    .side-section+.side-section{border-top:1px solid var(--line);margin-top:21px;padding-top:21px}
+    .section-label{margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:1.3px;color:#c5ded1}
+    .section-label .icon{color:var(--purple);height:15px;width:15px}
+    .label-main{display:flex;align-items:center;gap:8px}
+    .section-number{font-size:8px;color:#60576c;letter-spacing:0}
+    .aside-description{font-size:16px;color:#b9afc6;line-height:1.5;letter-spacing:-.3px;margin:18px 0 20px}
+    .controls-list{display:flex;flex-direction:column;gap:12px}
+    .control-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .keys{display:flex;align-items:center;gap:5px}
+    .keycap{display:inline-flex;justify-content:center;align-items:center;min-width:27px;height:26px;padding:0 7px;background:#1b1721;border:1px solid #3b3246;border-bottom:3px solid #3b3246;border-radius:4px;font-family:var(--mono);font-size:10px;color:#c0b2d0}
+    .keycap .icon{height:12px;width:12px}
+    .keycap.wide{min-width:80px;font-size:9px}
+    .key-alternative{font-size:9px;font-family:var(--mono);color:var(--subtle);margin-left:3px;white-space:nowrap}
+    .control-label{font-size:11px;color:#8f859c}
+    .mobile-hint{display:none;font-size:11px;line-height:1.8;color:var(--muted);margin:14px 0 0}
+    .difficulty-picker{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #3b3344;border-radius:4px;padding:3px;gap:3px;margin-top:17px}
+    .difficulty-button{border:0;border-radius:2px;background:none;color:#9a8daa;height:31px;padding:0 2px;min-width:0;white-space:nowrap;font-family:var(--mono);font-size:8px;letter-spacing:.45px;transition:background .2s,color .2s}
+    .difficulty-button:hover{background:#28212f;color:#e1d6ef}
+    .difficulty-button[aria-pressed="true"]{background:var(--lime);color:#243117;font-weight:700}
+    .difficulty-button:disabled:not([aria-pressed="true"]){opacity:.4}
+    .difficulty-hint{min-height:15px;font-size:10px;line-height:1.6;color:var(--subtle);margin:9px 0 0}
+    .leaderboard-section .section-label .icon{color:var(--lime)}
+    .leaderboard{border-collapse:collapse;width:100%;font-family:var(--mono);margin-top:13px;table-layout:fixed}
+    .leaderboard th{text-align:left;font-size:7px;letter-spacing:.9px;font-weight:400;color:var(--subtle);padding:0 0 8px}
+    .leaderboard th:first-child{width:30px}
+    .leaderboard th:last-child{text-align:right;width:73px}
+    .leaderboard td{height:34px;border-top:1px solid #183a30;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .leaderboard td:first-child{font-size:9px;color:#72677f}
+    .leaderboard td:nth-child(2){color:#b2a5c1;font-size:9px;letter-spacing:.2px}
+    .leaderboard td:last-child{text-align:right;color:#beb1cd;font-size:10px;letter-spacing:.4px}
+    .leaderboard tr:first-child td:first-child,.leaderboard tr.is-you td:nth-child(2){color:var(--lime)}
+    .leaderboard tr.empty td:nth-child(2){color:#6c617a;font-size:8px}
+    .leaderboard tr.empty td:last-child{color:#514759;letter-spacing:1.5px}
+    .storage-note{font-family:var(--mono);font-size:8px;color:var(--subtle);line-height:1.7;display:flex;align-items:flex-start;gap:6px;margin:13px 0 0}
+    .storage-note .icon{width:11px;height:11px;margin-top:1px}
+    .network-badge{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-family:var(--mono);font-size:7px;letter-spacing:.9px;color:#6a8277}
+    .network-badge .status-dot{width:4px;height:4px;background:#6a8277;box-shadow:none}
+    .network-badge[data-online="true"]{color:var(--purple)}
+    .network-badge[data-online="true"] .status-dot{background:var(--purple)}
+    .site-footer{margin-top:27px;padding:0 0 28px;display:flex;justify-content:space-between;gap:20px;font-family:var(--mono);font-size:8px;letter-spacing:.65px;color:#6c897d;animation:arrive .8s .3s ease both}
+    .footer-note{display:flex;align-items:center;gap:8px}
+    .footer-note .tiny-cross{width:7px;height:7px;color:#7c6a8d}
+    .footer-note .tiny-cross:before{width:7px;height:1px;top:3px}
+    .footer-note .tiny-cross:after{height:7px;width:1px;left:3px}
+    .version{margin-left:20px;color:#4d4356}
+    .state-screen{background:#100c19d9;backdrop-filter:blur(3px);animation:screen-in .25s ease both;overflow-y:auto;overscroll-behavior:contain;align-items:flex-start}
+    .state-content{display:flex;flex-direction:column;align-items:center;width:100%;max-width:410px;flex-shrink:0;margin-block:auto}
+    .state-eyebrow{font-family:var(--mono);font-size:8px;letter-spacing:2px;color:var(--purple);margin:0 0 21px}
+    .state-title{color:var(--lime);width:100%;max-width:367px;margin:0 0 19px}
+    .state-title svg{width:100%;height:auto}
+    .state-copy{font-size:12px;color:#b0a0c0;line-height:1.7;margin:0 0 26px}
+    .secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;color:#a997b9;padding:12px 10px;font-family:var(--mono);font-size:9px;letter-spacing:.7px;transition:color .2s}
+    .secondary-button:hover{color:var(--lime)}
+    .secondary-button .icon{width:12px;height:12px}
+    .pause-secondary{margin-top:14px;display:flex;gap:8px}
+    .over-title{color:var(--pink);max-width:370px;margin-bottom:17px;filter:drop-shadow(0 4px 0 #68394f)}
+    .result-summary{display:grid;grid-template-columns:1fr 1fr;width:280px;margin:0 0 18px;gap:22px}
+    .result-stat{display:flex;flex-direction:column;gap:3px;text-align:center}
+    .result-label{font-family:var(--mono);font-size:7px;letter-spacing:1.2px;color:#9d8bab}
+    .result-number{font-family:var(--mono);font-size:26px;font-weight:700;color:#f1e9f8}
+    .result-best .result-number{color:var(--lime)}
+    .run-note{font-family:var(--mono);font-size:8px;color:#b8a6c9;margin:0 0 17px;line-height:1.6;letter-spacing:.4px}
+    .run-note.record{color:var(--lime)}
+    .callsign-form{display:flex;align-items:center;gap:7px;width:280px;margin-bottom:20px}
+    .callsign-input{width:0;min-width:0;flex:1;border:1px solid #51415f;border-radius:3px;height:35px;background:#241a2f;color:#d8c9e4;padding:0 12px;font-family:var(--mono);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;outline-offset:2px!important}
+    .save-button{height:35px;min-width:78px;padding:0 12px;border:1px solid #6f5a80;border-radius:3px;background:transparent;color:#d1bddf;font-family:var(--mono);font-size:8px;letter-spacing:.7px}
+    .save-button:hover{border-color:var(--lime);color:var(--lime)}
+    .save-button:disabled{color:var(--lime);border-color:#536140}
+    .gameover-back{margin-top:9px;padding-bottom:0;font-size:8px}
+    .wave-announcement{position:absolute;left:12px;right:12px;top:38%;pointer-events:none;text-align:center;z-index:4;opacity:0;transform:translateY(8px);transition:opacity .3s,transform .3s}
+    .wave-announcement.visible{opacity:1;transform:translateY(0)}
+    .wave-announcement strong{display:block;font-family:var(--mono);font-size:clamp(22px,3.5vw,35px);letter-spacing:5px;color:var(--lime);text-shadow:0 3px 0 #253313,0 0 30px #182114}
+    .wave-announcement span{display:block;font-family:var(--mono);font-size:9px;letter-spacing:2px;color:#b9a8cf;margin-top:9px}
+    .mobile-controls{display:none;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line);background:#0b1f19;gap:10px}
+    .direction-controls{display:grid;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,40px);gap:6px}
+    .touch-up{grid-column:2;grid-row:1}
+    #touch-left{grid-column:1;grid-row:2}
+    .touch-down{grid-column:2;grid-row:2}
+    #touch-right{grid-column:3;grid-row:2}
+    .touch-button{display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#282031;border:1px solid #554261;border-bottom-width:3px;border-radius:5px;color:#c7b1da;touch-action:none;user-select:none;-webkit-user-select:none}
+    .touch-button.held{background:#554268;transform:translateY(1px);border-bottom-width:1px}
+    .touch-fire{width:126px;background:#c8f66c;border-color:#9bc750;color:#202c13;gap:9px;font-family:var(--mono);font-size:11px;font-weight:700;letter-spacing:1px}
+    .touch-fire.held{background:#e1ffb0}
+    .touch-button:disabled{opacity:.32}
+    .touch-note{font-family:var(--mono);font-size:7px;line-height:1.7;letter-spacing:.5px;color:#746382;text-align:center}
+    dialog{position:fixed;inset:0;margin:auto;border:1px solid #493a56;border-radius:10px;background:#15101d;color:var(--text);padding:32px;width:520px;max-width:calc(100% - 32px);max-height:calc(100dvh - 32px);overflow-y:auto;box-shadow:0 24px 100px #0009;scrollbar-width:thin;scrollbar-color:#3a2d4a transparent}
+    dialog::-webkit-scrollbar{width:8px}
+    dialog::-webkit-scrollbar-thumb{background:#3a2d4a;border-radius:5px;border:2px solid #15101d}
+    dialog::backdrop{background:#08060dd6;backdrop-filter:blur(7px)}
+    dialog[open]{animation:screen-in .22s ease both}
+    .dialog-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+    .dialog-top .eyebrow{font-size:8px;letter-spacing:1.7px}
+    .dialog-title{font-size:29px;letter-spacing:-1px;font-weight:500;margin:0 0 10px;line-height:1.2}
+    .dialog-intro{font-size:13px;line-height:1.7;color:#a799b4;margin:0 0 23px}
+    .brief-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 0;border-block:1px solid var(--line)}
+    .brief-control{display:flex;align-items:center;gap:8px;font-size:10px;color:#c3b5d0}
+    .brief-control .keycap{min-width:25px;font-size:9px}
+    .brief-heading{font-family:var(--mono);font-weight:400;letter-spacing:1.4px;font-size:9px;color:var(--purple);margin:24px 0 14px}
+    .enemy-guide{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+    .enemy-guide-item{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+    .enemy-guide-item canvas{width:40px;height:36px;object-fit:contain;image-rendering:pixelated;margin-bottom:5px}
+    .enemy-guide-item strong{font-size:12px;font-weight:500;color:#e4d7ee}
+    .enemy-guide-item span{font-family:var(--mono);font-size:8px;color:#9b87aa;line-height:1.7}
+    .power-guide{display:flex;flex-direction:column;gap:11px;margin:0;padding:0;list-style:none}
+    .power-guide li{display:flex;align-items:center;gap:10px;font-size:11px;color:#a899b6}
+    .power-guide strong{font-weight:500;color:#dfd1e9}
+    .power-symbol{width:22px;height:22px;display:flex;align-items:center;justify-content:center;border:1px solid currentColor;flex-shrink:0;font:700 12px var(--mono);color:var(--lime)}
+    .power-symbol.shield{color:#59d6ff}.power-symbol.health{color:var(--pink)}
+    .brief-footnote{font-family:var(--mono);font-size:8px;line-height:1.9;color:#7c6b8b;margin:20px 0}
+    .dialog-play{width:100%}
+    .game-console:fullscreen,.game-console.is-expanded{display:flex;flex-direction:column;border:0;border-radius:0;width:100%;height:100%;max-width:none;background:#100e19}
+    .game-console:fullscreen .stage,.game-console.is-expanded .stage{flex:1;aspect-ratio:auto;min-height:0;max-height:none;height:auto}
+    .game-console:fullscreen .hud,.game-console.is-expanded .hud,.game-console:fullscreen .game-footer,.game-console.is-expanded .game-footer{flex-shrink:0}
+    .game-console.is-expanded{position:fixed;inset:0;z-index:50;height:100dvh;animation:none}
+    body.no-scroll{overflow:hidden}
+    @keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes screen-in{from{opacity:0;filter:blur(3px)}to{opacity:1;filter:blur(0)}}
+    @keyframes title-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+    @keyframes blink{0%,65%{opacity:1}66%,100%{opacity:.2}}
+    @media(min-width:1500px){main{padding-top:45px}.intro{margin-bottom:32px}.site-footer{margin-top:30px}.arcade-layout{grid-template-columns:minmax(0,1fr) 270px;gap:34px}.hud{height:79px}.sidebar .side-section+.side-section{margin-top:30px;padding-top:28px}}
+    @media(max-width:1150px){.pilot-card-header{flex-wrap:wrap;gap:7px 14px}.pilot-card-title{white-space:nowrap;letter-spacing:1px}.pilot-rank{white-space:nowrap}.shell{width:calc(100% - 64px)}.arcade-layout{grid-template-columns:minmax(0,1fr) 225px;gap:24px}.hud{padding-inline:20px;gap:20px}.hud-stat{min-width:65px}.hud-wave{min-width:32px}.hud-lives{min-width:68px}.hud-value{font-size:18px}.hud-actions{gap:5px}.hud-actions .icon-button{width:29px;height:29px}.stage{aspect-ratio:1.5}.title-star{width:197px}.title-blaster{width:351px}.menu-subtitle{font-size:11px}.sidebar .aside-description{font-size:15px}.header-tagline{display:none}.key-alternative{font-size:8px}.pilot-card{padding:16px}.pilot-meta{gap:8px}}
+    @media(max-width:920px){.shell{width:calc(100% - 48px)}.arcade-layout{grid-template-columns:minmax(0,1fr) 200px;gap:22px}.hud{gap:15px;padding-inline:16px;height:68px}.hud-stat{min-width:58px}.hud-wave{min-width:29px}.hud-lives{min-width:58px}.hud-label{font-size:7px}.hud-value{font-size:16px}.life-icon{width:15px}.lives-icons{gap:4px}.hud-actions .icon-button{width:27px;height:29px}.hud-best{display:none}.stage{aspect-ratio:1.13}.title-star{width:180px}.title-blaster{width:320px}.menu-eyebrow{font-size:7px;letter-spacing:2px}.key-alternative{display:none}.controls-list{gap:11px}.section-label{font-size:9px;letter-spacing:.8px}.side-section+.side-section{margin-top:22px;padding-top:20px}.difficulty-button{font-size:7px}.difficulty-hint{font-size:9px}.site-footer{font-size:7px}.version{margin-left:8px}.fps{display:none}}
+    @media(max-width:720px){.shell{width:calc(100% - 32px)}.site-header{height:70px;gap:12px}.brand{gap:9px}.brand-mark{width:24px;height:25px}.brand-wordmark{width:143px;height:13px}.header-actions{gap:17px}.nav-button{font-size:0;gap:0;padding:12px 0}.nav-button .icon{height:19px;width:19px}.sound-label{display:none}main{padding-top:26px}.intro{margin-bottom:22px}.intro .eyebrow{font-size:7px;letter-spacing:1px;margin-bottom:10px}h1{font-size:26px;letter-spacing:-1px}.online-status{display:none}.arcade-layout{grid-template-columns:1fr;gap:29px}.stage{height:auto;aspect-ratio:1.12;max-height:530px}.hud{height:67px;padding:0 18px;gap:24px}.hud-best{display:flex}.hud-value{font-size:17px}.hud-stat{min-width:63px}.hud-wave{min-width:28px}.hud-lives{min-width:64px}.hud-label{font-size:7px}.life-icon{width:17px}.hud-actions .icon-button{width:30px;height:30px}.hud-actions{gap:6px}.sidebar{display:grid;grid-template-columns:1fr 1fr;gap:26px}.side-section+.side-section{border-top:0;padding-top:0;margin-top:0}.mode-section{grid-column:1;grid-row:3;margin-top:-8px!important}.leaderboard-section{grid-column:2;grid-row:2 / span 2;border-left:1px solid var(--line)!important;padding-left:25px!important}.aside-description{font-size:14px!important;margin-block:14px 18px}.section-label{font-size:9px}.leaderboard{margin-top:18px}.leaderboard td{height:37px}.site-footer{padding-bottom:24px;margin-top:26px;border-top:1px solid var(--line);padding-top:20px;font-size:7px}.footer-right{display:none}.start-content{transform:translateY(-7px)}.title-star{width:180px}.title-blaster{width:320px}.game-title{gap:9px}.menu-subtitle{margin:21px 0}.menu-eyebrow{margin-bottom:21px}.game-footer{padding:0 15px}.console-status{font-size:7px;letter-spacing:.5px}.auto-toggle{font-size:7px}.key-hint{font-size:7px}.mobile-controls{display:flex}.mobile-hint{display:block}.pilot-card{grid-column:1 / -1;grid-row:1;margin-bottom:0}.pilot-meta{grid-template-columns:repeat(3,1fr)}.pilot-meta strong{font-size:12px}}
+    @media(pointer:coarse){.mobile-controls{display:flex}.mobile-hint{display:block}.key-hint{display:none}.nav-button{min-height:44px}.stage{touch-action:none}.screen{touch-action:manipulation}.callsign-input{font-size:16px}.hud-actions .icon-button{width:36px;height:36px}}
+    @media(max-width:480px){.shell{width:calc(100% - 28px)}.site-header{height:66px}.brand-wordmark{width:135px}.header-actions{gap:18px}main{padding-top:24px}h1{font-size:24px}.intro{margin-bottom:20px}.hud{padding-inline:13px;gap:17px;height:64px}.hud-label{letter-spacing:1px}.hud-stat{min-width:56px}.hud-value{font-size:15px}.hud-wave{min-width:24px}.hud-lives{min-width:52px}.lives-icons{gap:3px}.life-icon{width:14px}.hud-actions{gap:5px}.hud-actions .icon-button{width:28px;height:29px}.hud-best{display:none}.hud-score{margin-right:auto}.hud-wave{margin-left:0}.stage{aspect-ratio:.84;max-height:530px}.title-star{width:153px}.title-blaster{width:273px}.game-title{gap:9px}.menu-eyebrow{font-size:6px;letter-spacing:1.5px}.menu-subtitle{font-size:10px;max-width:230px;line-height:1.7;margin-top:21px}.primary-button{height:46px;min-width:200px;font-size:10px}.start-content{transform:translateY(-13px)}.game-footer{height:43px;padding-inline:13px}.console-status{font-size:6px;letter-spacing:.3px;gap:5px}.sidebar{gap:21px;grid-template-columns:1fr 1.05fr}.leaderboard-section{padding-left:19px!important}.section-label{font-size:8px;letter-spacing:.4px}.section-label .icon{height:12px;width:12px}.section-number{font-size:7px}.aside-description{font-size:13px!important}.control-label{font-size:10px}.keycap{height:24px;min-width:25px}.keycap.wide{min-width:66px;font-size:8px}.difficulty-button{font-size:6px;height:29px;letter-spacing:0}.difficulty-picker{margin-top:13px;gap:1px;padding:2px}.leaderboard th:first-child{width:23px}.leaderboard th:last-child{width:60px}.leaderboard td:last-child{font-size:9px}.leaderboard td:nth-child(2){font-size:8px}.leaderboard tr.empty td:nth-child(2){font-size:7px}.leaderboard td{height:36px}.storage-note{font-size:7px}.state-title{max-width:290px}.state-eyebrow{font-size:7px;letter-spacing:1.3px}.state-copy{font-size:11px}.state-screen{padding:24px 18px}.result-number{font-size:24px}.result-summary{width:260px}.callsign-form{width:260px}.over-title{max-width:285px}.run-note{font-size:7px}.touch-note{font-size:6px}.touch-fire{width:112px}.dialog-title{font-size:25px}dialog{padding:24px}.brief-controls{gap:8px}.brief-control{font-size:8px;gap:5px}.brief-control .keycap{padding-inline:5px;min-width:22px}.brief-control .keycap.wide{min-width:50px}.enemy-guide-item span{font-size:7px}.power-guide li{font-size:10px}.pilot-card{padding:14px}.pilot-form{flex-direction:column}.pilot-save{width:100%}.pilot-meta{grid-template-columns:repeat(3,1fr);gap:7px}.pilot-meta strong{font-size:11px}}
+    @media(max-width:360px){.brand-wordmark{width:123px}.header-actions{gap:16px}.title-star{width:135px}.title-blaster{width:240px}.game-footer .auto-toggle{font-size:6px;gap:6px}.console-status{font-size:6px}.hud{gap:10px}.sidebar{grid-template-columns:1fr;gap:22px}.mode-section{grid-row:auto;grid-column:auto}.leaderboard-section{grid-column:auto;grid-row:auto;border-left:0!important;padding-left:0!important;border-top:1px solid var(--line)!important;padding-top:22px!important}.key-alternative{display:inline}.touch-note{display:none}}
+    @media(max-width:480px){.stage{min-height:360px;max-height:min(530px,calc(100svh - 175px))}#gameover-screen{padding:18px 16px}#gameover-screen .state-eyebrow{margin-bottom:13px}#gameover-screen .over-title{max-width:260px;margin-bottom:13px}#gameover-screen .result-summary{margin-bottom:11px}#gameover-screen .result-number{font-size:22px;line-height:1.3}#gameover-screen .run-note{margin-bottom:13px}#gameover-screen .callsign-form{margin-bottom:15px}#gameover-screen .gameover-back{margin-top:6px;padding-top:8px}#gameover-screen .key-hint{margin-top:12px;font-size:6px}}
+    @media(max-height:560px) and (orientation:landscape){.game-console:fullscreen .screen,.game-console.is-expanded .screen{padding:12px}.game-console:fullscreen .game-title,.game-console.is-expanded .game-title{flex-direction:row;gap:18px}.game-console:fullscreen .title-star,.game-console.is-expanded .title-star{width:130px}.game-console:fullscreen .title-blaster,.game-console.is-expanded .title-blaster{width:232px}.game-console:fullscreen .menu-eyebrow,.game-console.is-expanded .menu-eyebrow{margin-bottom:14px}.game-console:fullscreen .menu-subtitle,.game-console.is-expanded .menu-subtitle{margin:14px 0}.game-console:fullscreen .key-hint,.game-console.is-expanded .key-hint{display:none}.game-console:fullscreen .mobile-controls,.game-console.is-expanded .mobile-controls{display:none}.game-console:fullscreen .hud,.game-console.is-expanded .hud{height:55px}.game-console:fullscreen .game-footer,.game-console.is-expanded .game-footer{height:34px}.game-console:fullscreen .state-content,.game-console.is-expanded .state-content{max-width:600px}.game-console:fullscreen .state-eyebrow,.game-console.is-expanded .state-eyebrow{margin-bottom:9px}.game-console:fullscreen .over-title,.game-console.is-expanded .over-title{max-width:210px;margin-bottom:10px}.game-console:fullscreen .result-summary,.game-console.is-expanded .result-summary{margin-bottom:7px}.game-console:fullscreen .result-number,.game-console.is-expanded .result-number{font-size:19px}.game-console:fullscreen .run-note,.game-console.is-expanded .run-note{margin-bottom:8px}.game-console:fullscreen .callsign-form,.game-console.is-expanded .callsign-form{margin-bottom:11px}.game-console:fullscreen .gameover-back,.game-console.is-expanded .gameover-back{margin-top:3px;padding-top:7px}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.game-title{animation:none!important}}
+  </style>
+</head>
+<body>
+  <svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol id="i-ship" viewBox="0 0 20 22"><path fill="currentColor" d="M9 0h2v4h2v4h2v4h3v8h-4v-4H6v4H2v-8h3V8h2V4h2z"/><path fill="#625276" d="M9 7h2v7H9z"/><path fill="currentColor" opacity=".5" d="M9 18h2v4H9z"/></symbol>
+      <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 5C8 2 5 3 3 4v15c3-1 6-1 9 1 3-2 6-2 9-1V4c-2-1-5-2-9 1v15"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5V4ZM15 8c3 2 3 6 0 8M18 4c6 4 6 12 0 16"/></symbol>
+      <symbol id="i-muted" viewBox="0 0 24 24"><path d="m11 4-6 5H2v6h3l6 5V4Zm5 5 6 6m0-6-6 6"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7 5v14M17 5v14" stroke-width="3"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 14 8-14 8V4Z"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m8 0h5v-5"/></symbol>
+      <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M3 8h5V3m13 5h-5V3M8 21v-5H3m13 5v-5h5"/></symbol>
+      <symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M2 5h20v14H2zM6 9h1m4 0h1m4 0h1M6 13h1m4 0h1m4 0h1M8 16h8"/></symbol>
+      <symbol id="i-left" viewBox="0 0 24 24"><path d="m10 6-6 6 6 6M4 12h16"/></symbol>
+      <symbol id="i-right" viewBox="0 0 24 24"><path d="m14 6 6 6-6 6M20 12H4"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="m6 10 6-6 6 6M12 4v16"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 14 6 6 6-6M12 20V4"/></symbol>
+      <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M7 3h10v7a5 5 0 0 1-10 0V3Zm0 2H3v4c0 2 2 3 4 3m10-7h4v4c0 2-2 3-4 3m-5 3v6m-5 0h10"/></symbol>
+      <symbol id="i-drive" viewBox="0 0 24 24"><path d="M5 3h12l4 4v14H3V3h2Zm2 0v6h10V3M7 21v-8h10v8m-3-17v3"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="i-restart" viewBox="0 0 24 24"><path d="M4 9a8 8 0 1 1 0 7M4 3v6h6"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/><circle cx="12" cy="12" r="6"/><path d="M11 11h2v2h-2z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="shell">
+    <header class="site-header">
+      <div class="brand" aria-label="Ryku Space">
+        <svg class="brand-mark" aria-hidden="true"><use href="#i-ship"/></svg>
+        <svg class="brand-wordmark" data-pixel-text="RYKU SPACE" aria-hidden="true"></svg>
+      </div>
+
+      <p class="header-tagline">NEON JUNGLE ORBIT / SECTOR 07</p>
+      <nav class="header-actions" aria-label="Game options">
+        <button class="nav-button" id="help-button" aria-label="How to play" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg><span>HOW TO PLAY</span></button>
+        <button class="nav-button sound-button" id="sound-button" aria-pressed="true" aria-label="Sound on. Click to mute"><svg class="icon" aria-hidden="true"><use id="sound-icon" href="#i-sound"/></svg><span class="sound-label" id="sound-label">SOUND ON</span></button>
+      </nav>
+    </header>
+
+    <main>
+      <div class="intro">
+        <div>
+          <div class="eyebrow"><span class="tiny-cross" aria-hidden="true"></span>YOUR NEXT RYKU ARCADE MISSION</div>
+          <h1>Less scrolling. More blasting.</h1>
+        </div>
+        <div class="online-status"><span class="status-dot" aria-hidden="true"></span>READY, PLAYER ONE?</div>
+      </div>
+
+      <div class="arcade-layout">
+        <section class="game-console" id="game-console" aria-label="Ryku Space arcade game">
+          <div class="hud" aria-label="Game statistics">
+            <div class="hud-stat hud-score"><span class="hud-label">SCORE</span><span class="hud-value" id="score-value">000000</span></div>
+            <div class="hud-stat hud-best"><span class="hud-label">PERSONAL BEST</span><span class="hud-value" id="best-value">000000</span></div>
+            <div class="hud-stat hud-wave"><span class="hud-label">WAVE</span><span class="hud-value" id="wave-value">01</span></div>
+            <div class="hud-stat hud-lives"><span class="hud-label">LIVES</span><div class="lives-icons" id="lives-icons" role="img" aria-label="3 lives remaining"><svg class="life-icon" aria-hidden="true"><use href="#i-ship"/></svg><svg class="life-icon" aria-hidden="true"><use href="#i-ship"/></svg><svg class="life-icon" aria-hidden="true"><use href="#i-ship"/></svg></div></div>
+            <div class="hud-actions">
+              <button class="icon-button" id="pause-button" aria-label="Pause game (P)" title="Pause (P)" disabled><svg class="icon" aria-hidden="true"><use id="pause-icon" href="#i-pause"/></svg></button>
+              <button class="icon-button" id="fullscreen-button" aria-label="Enter fullscreen (F)" aria-pressed="false" title="Fullscreen (F)"><svg class="icon" aria-hidden="true"><use id="fullscreen-icon" href="#i-expand"/></svg></button>
+            </div>
+          </div>
+
+          <div class="stage" id="stage">
+            <canvas id="game-canvas" width="1068" height="600" tabindex="0" aria-label="Ryku Space playfield. Move with the arrow keys or W, A, S and D. Hold Space to shoot. Press P to pause." aria-describedby="flight-controls">Your browser needs HTML5 Canvas to play Ryku Space.</canvas>
+
+            <div class="screen" id="start-screen">
+              <div class="start-content">
+                <div class="menu-eyebrow">JUNGLE SIGNAL DETECTED.</div>
+                <h2 class="game-title" aria-label="Ryku Space"><svg class="title-star" data-pixel-text="RYKU" aria-hidden="true"></svg><svg class="title-blaster" data-pixel-text="SPACE" aria-hidden="true"></svg></h2>
+                <p class="menu-subtitle">Small character. Massive orbit trouble.</p>
+                <button class="primary-button" id="start-button"><svg class="icon play-solid" aria-hidden="true"><use href="#i-play"/></svg>START GAME</button>
+                <p class="key-hint">or press <kbd>ENTER</kbd> to launch<span class="blink" aria-hidden="true"></span></p>
+              </div>
+            </div>
+
+            <div class="screen state-screen" id="pause-screen" hidden>
+              <div class="state-content">
+                <p class="state-eyebrow">TRANSMISSION ON HOLD</p>
+                <h2 class="state-title" aria-label="Paused"><svg data-pixel-text="PAUSED" aria-hidden="true"></svg></h2>
+                <p class="state-copy">Even orbit heroes need a breather.<br>Your galaxy will be right here.</p>
+                <button class="primary-button" id="resume-button"><svg class="icon play-solid" aria-hidden="true"><use href="#i-play"/></svg>RESUME FLIGHT</button>
+                <div class="pause-secondary"><button class="secondary-button" id="restart-button"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>RESTART</button><button class="secondary-button" id="pause-home-button">BACK TO HANGAR</button></div>
+                <p class="key-hint">press <kbd>P</kbd> or <kbd>ESC</kbd> to resume</p>
+              </div>
+            </div>
+
+            <div class="screen state-screen" id="gameover-screen" hidden>
+              <div class="state-content">
+                <p class="state-eyebrow" id="result-wave">WAVE 01 / CLASSIC FLIGHT</p>
+                <h2 class="state-title over-title" aria-label="Game over"><svg data-pixel-text="GAME OVER" aria-hidden="true"></svg></h2>
+                <div class="result-summary"><div class="result-stat"><span class="result-label">FINAL SCORE</span><span class="result-number" id="final-score">000000</span></div><div class="result-stat result-best"><span class="result-label">PERSONAL BEST</span><span class="result-number" id="final-best">000000</span></div></div>
+                <p class="run-note" id="run-note">One more run? The stars aren't going anywhere.</p>
+                <form class="callsign-form" id="callsign-form"><label class="sr-only" for="callsign-input">Leaderboard callsign, up to eight letters or numbers</label><input class="callsign-input" id="callsign-input" type="text" maxlength="8" autocomplete="off" spellcheck="false" placeholder="PILOT NAME" aria-label="Your leaderboard callsign"><button class="save-button" id="save-score-button" type="submit">SAVE NAME</button></form>
+                <button class="primary-button" id="play-again-button"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg>ONE MORE RUN</button>
+                <button class="secondary-button gameover-back" id="gameover-home-button">BACK TO HANGAR</button>
+                <p class="key-hint">press <kbd>R</kbd> or <kbd>ENTER</kbd> for an instant restart</p>
+              </div>
+            </div>
+
+            <div class="wave-announcement" id="wave-announcement" aria-hidden="true"><strong id="wave-title">WAVE 01</strong><span id="wave-subtitle">MAKE SOME ORBIT DUST.</span></div>
+          </div>
+
+          <div class="mobile-controls" aria-label="Touch controls">
+            <div class="direction-controls"><button class="touch-button touch-up" id="touch-up" aria-label="Move up" disabled><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></button><button class="touch-button" id="touch-left" aria-label="Move left" disabled><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button><button class="touch-button touch-down" id="touch-down" aria-label="Move down" disabled><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></button><button class="touch-button" id="touch-right" aria-label="Move right" disabled><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button></div>
+            <span class="touch-note">OR DRAG<br>TO FLY + FIRE</span>
+            <button class="touch-button touch-fire" id="touch-fire" aria-label="Hold to fire" disabled><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg>FIRE</button>
+          </div>
+          <div class="game-footer">
+            <button class="auto-toggle" id="autofire-button" role="switch" aria-checked="false" aria-label="Auto-fire"><span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>AUTO-FIRE</button>
+            <div class="console-status" id="console-status" data-state="MENU"><span class="status-dot" aria-hidden="true"></span><span id="status-text">ALL SYSTEMS GO</span></div>
+            <span class="fps" id="fps-value" aria-label="Rendering performance">RYKU ARCADE / 01</span>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="Pilot profile, flight manual and high scores">
+          <section class="pilot-card" aria-labelledby="pilot-card-title">
+            <div class="pilot-card-header">
+              <h2 class="pilot-card-title" id="pilot-card-title">PILOT IDENTITY</h2>
+              <span class="pilot-rank" id="pilot-rank">CADET · LOCAL</span>
+            </div>
+            <form class="pilot-form" id="pilot-form">
+              <input class="pilot-input" id="pilot-input" type="text" maxlength="8" autocomplete="nickname" spellcheck="false" placeholder="Pilot name" aria-label="Pilot name for the leaderboard" value="PILOT">
+              <button class="pilot-save" type="submit" id="pilot-save">SAVE</button>
+            </form>
+            <div class="pilot-meta" aria-label="Pilot summary">
+              <div><span>SCORE</span><strong id="pilot-best-score">000000</strong></div>
+              <div><span>SECTOR</span><strong id="pilot-best-wave">01</strong></div>
+              <div><span>MISSIONS</span><strong id="pilot-missions">000</strong></div>
+            </div>
+          </section>
+          <section class="side-section" id="flight-controls">
+            <h2 class="section-label"><span class="label-main"><svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg>FLIGHT MANUAL</span><span class="section-number">01</span></h2>
+            <p class="aside-description">Easy to learn.<br>Hard to put down.</p>
+            <div class="controls-list">
+              <div class="control-row"><div class="keys"><kbd class="keycap" aria-label="Left arrow"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></kbd><kbd class="keycap" aria-label="Right arrow"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></kbd><kbd class="keycap" aria-label="Up arrow"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg></kbd><kbd class="keycap" aria-label="Down arrow"><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg></kbd><span class="key-alternative">/ WASD</span></div><span class="control-label">Move</span></div>
+              <div class="control-row"><div class="keys"><kbd class="keycap wide">SPACE</kbd></div><span class="control-label">Hold to fire</span></div>
+              <div class="control-row"><div class="keys"><kbd class="keycap">P</kbd><span class="key-alternative">/ ESC</span></div><span class="control-label">Take a break</span></div>
+            </div>
+            <p class="mobile-hint">Touch pilot? Drag across the playfield to move and fire.</p>
+          </section>
+
+          <section class="side-section mode-section">
+            <h2 class="section-label">PICK YOUR PACE<span class="section-number">02</span></h2>
+            <div class="difficulty-picker" role="group" aria-label="Difficulty"><button class="difficulty-button" data-difficulty="chill" aria-pressed="false">CHILL</button><button class="difficulty-button" data-difficulty="classic" aria-pressed="true">CLASSIC</button><button class="difficulty-button" data-difficulty="chaos" aria-pressed="false">CHAOS</button></div>
+            <p class="difficulty-hint" id="difficulty-hint">The original challenge. You've got this.</p>
+          </section>
+
+          <section class="side-section leaderboard-section">
+            <h2 class="section-label"><span class="label-main"><svg class="icon" aria-hidden="true"><use href="#i-trophy"/></svg>LOCAL LEGENDS</span><span class="section-number">TOP 5</span></h2>
+            <table class="leaderboard" aria-label="Five highest local scores"><thead><tr><th scope="col">#</th><th scope="col">PILOT</th><th scope="col">SCORE</th></tr></thead><tbody id="leaderboard-body"></tbody></table>
+            <p class="storage-note"><svg class="icon" aria-hidden="true"><use href="#i-drive"/></svg><span id="storage-note">Saved on this device. Make it count.</span></p>
+            <p class="network-badge" id="network-badge" data-online="false"><span class="status-dot" aria-hidden="true"></span>GLOBAL LEADERBOARD · COMING SOON</p>
+          </section>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer"><span class="footer-note"><span class="tiny-cross" aria-hidden="true"></span>UNOFFICIAL COMMUNITY PROJECT · NOT AFFILIATED WITH RAIKU.</span><span class="footer-right">ORIGINAL ASSETS · NEON JUNGLE ORBIT<span class="version">V.1.0</span></span></footer>
+  </div>
+
+  <dialog id="help-dialog" aria-labelledby="help-title">
+    <div class="dialog-top"><span class="eyebrow">A LITTLE PRE-FLIGHT READING</span><button class="icon-button" id="close-help-button" aria-label="Close instructions"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div>
+    <h2 class="dialog-title" id="help-title">Welcome aboard, Ryku pilot.</h2>
+    <p class="dialog-intro">Three lives. One little ship. An unreasonable number of orbit pests. Clear each wave and see how far you can go.</p>
+    <div class="brief-controls"><div class="brief-control"><kbd class="keycap">W</kbd><kbd class="keycap">A</kbd><kbd class="keycap">S</kbd><kbd class="keycap">D</kbd><span>Move</span></div><div class="brief-control"><kbd class="keycap wide">SPACE</kbd><span>Fire</span></div><div class="brief-control"><kbd class="keycap">P</kbd><span>Pause</span></div></div>
+    <p class="brief-heading">MEET THE UNWELCOME COMMITTEE</p>
+    <div class="enemy-guide"><div class="enemy-guide-item"><canvas data-enemy-preview="0" aria-hidden="true"></canvas><strong>Drifter</strong><span>Straight down.<br>100 points / 1 hit</span></div><div class="enemy-guide-item"><canvas data-enemy-preview="1" aria-hidden="true"></canvas><strong>Weaver</strong><span>A little zig. A little zag.<br>175 points / 1-2 hits</span></div><div class="enemy-guide-item"><canvas data-enemy-preview="2" aria-hidden="true"></canvas><strong>Sentry</strong><span>Hovers. Shoots back.<br>300 points / 3 hits</span></div></div>
+    <p class="brief-heading">CATCH A LITTLE HELP</p>
+    <ul class="power-guide"><li><span class="power-symbol" aria-hidden="true">II</span><span><strong>Twin shot</strong> - double the firepower for 12 seconds.</span></li><li><span class="power-symbol shield" aria-hidden="true">S</span><span><strong>Shield</strong> - absorb one hit.</span></li><li><span class="power-symbol health" aria-hidden="true">+</span><span><strong>Repair</strong> - restore one life, up to three.</span></li></ul>
+    <p class="brief-footnote">QUICK KILLS BUILD YOUR MULTIPLIER, UP TO 4X.<br>A RAIKU MOTHERSHIP ARRIVES EVERY 5 WAVES. YOU'VE BEEN WARNED.<br>TOUCH: DRAG TO MOVE + FIRE, OR USE THE ON-SCREEN BUTTONS.<br>R TO RESTART AFTER A RUN. M FOR SOUND. F FOR FULLSCREEN.</p>
+    <button class="primary-button dialog-play" id="help-play-button"><svg class="icon play-solid" aria-hidden="true"><use href="#i-play"/></svg>LET'S FLY</button>
+  </dialog>
+  <div class="sr-only" id="announcer" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

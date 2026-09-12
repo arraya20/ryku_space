@@ -1,0 +1,26 @@
+.DS_Store
+.env
+.env.*
+.dev.vars
+.dev.vars.*
+
+# Local credentials and secret material
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*credentials*.json
+*service-account*.json
+*secrets*.json
+*.secret
+
+# Local tooling and deployment state
+node_modules/
+dist/
+coverage/
+.wrangler/
+.vercel/
+.netlify/
