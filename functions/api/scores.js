@@ -6,6 +6,19 @@ const MAX_ROWS = 100;
 const THROTTLE_MS = 15_000;
 const MODES = new Set(['chill', 'classic', 'chaos']);
 
+// Per server instance: slows down floods without touching the database.
+const RATE = { limit: 10, windowMs: 5 * 60_000 };
+const recentByNetwork = new Map();
+
+function tooMany(request, now = Date.now()) {
+  const network = request.headers.get('cf-connecting-ip') ?? 'unknown';
+  if (recentByNetwork.size > 5_000) recentByNetwork.clear();
+  const recent = (recentByNetwork.get(network) ?? []).filter((time) => time > now - RATE.windowMs);
+  if (recent.length >= RATE.limit) return true;
+  recentByNetwork.set(network, [...recent, now]);
+  return false;
+}
+
 const cleanName = (value) => String(value ?? '')
   .toUpperCase()
   .replace(/[^A-Z0-9 _-]/g, '')
@@ -47,10 +60,15 @@ export async function onRequestOptions() {
 export async function onRequestGet({ env, request }) {
   if (!env.DB) return json({ error: 'D1 binding missing' }, 500);
   const limit = Math.min(Math.max(parseInt(new URL(request.url).searchParams.get('limit') || '5', 10) || 5, 1), 25);
-  const { results } = await env.DB
-    .prepare('SELECT id, name, score, wave, mode, date FROM scores ORDER BY score DESC, wave DESC, date ASC LIMIT ?')
+  let results;
+  try {
+    ({ results } = await env.DB
+    .prepare('SELECT id, name, score, wave, mode, date FROM space_scores ORDER BY score DESC, wave DESC, date ASC LIMIT ?')
     .bind(limit)
-    .all();
+    .all());
+  } catch (_) {
+    return json({ error: 'Storage failed' }, 503);
+  }
   return json({ scores: (results || []).map((row) => ({
     id: String(row.id),
     name: String(row.name || 'PILOT'),
@@ -79,29 +97,33 @@ export async function onRequestPost({ env, request }) {
   if (!Number.isFinite(score) || score < 0 || score > 99_999_999) return json({ error: 'Invalid score' }, 400);
   if (!Number.isFinite(wave) || wave < 1 || wave > 999) return json({ error: 'Invalid wave' }, 400);
 
+  if (tooMany(request)) return json({ error: 'Too many submissions' }, 429);
+
   try {
     // Light throttle: reject an identical run resubmitted within a few seconds.
     const recent = await env.DB
-      .prepare('SELECT id FROM scores WHERE name = ? AND score = ? AND date > ? LIMIT 1')
+      .prepare('SELECT id FROM space_scores WHERE name = ? AND score = ? AND date > ? LIMIT 1')
       .bind(name, score, Date.now() - THROTTLE_MS)
       .first();
     if (recent) return json({ error: 'Duplicate submission' }, 429);
 
+    const rank = await env.DB
+      .prepare('SELECT COUNT(*) AS better FROM space_scores WHERE score > ? OR (score = ? AND wave > ?)')
+      .bind(score, score, wave)
+      .first();
+    // A score outside the kept runs is answered without writing it.
+    if ((rank?.better || 0) >= MAX_ROWS) return json({ ok: true, id, rank: rank.better + 1 }, 200);
+
     await env.DB
-      .prepare('INSERT OR IGNORE INTO scores (id, name, score, wave, mode, date) VALUES (?, ?, ?, ?, ?, ?)')
+      .prepare('INSERT OR IGNORE INTO space_scores (id, name, score, wave, mode, date) VALUES (?, ?, ?, ?, ?, ?)')
       .bind(id, name, score, wave, mode, Date.now())
       .run();
 
     // Keep the table lean: only the top runs survive.
     await env.DB
-      .prepare('DELETE FROM scores WHERE id NOT IN (SELECT id FROM scores ORDER BY score DESC, wave DESC, date ASC LIMIT ?)')
+      .prepare('DELETE FROM space_scores WHERE id NOT IN (SELECT id FROM space_scores ORDER BY score DESC, wave DESC, date ASC LIMIT ?)')
       .bind(MAX_ROWS)
       .run();
-
-    const rank = await env.DB
-      .prepare('SELECT COUNT(*) AS better FROM scores WHERE score > ? OR (score = ? AND wave > ?)')
-      .bind(score, score, wave)
-      .first();
 
     return json({ ok: true, id, rank: (rank?.better || 0) + 1 }, 201);
   } catch (error) {

@@ -40,35 +40,11 @@ schema.sql                D1 schema for the `scores` table
 
 ### Setup Leaderboard Global (Cloudflare D1)
 
-The global leaderboard uses a Pages Function (`/api/scores`) backed by a D1 database. After the first deploy, complete these steps once:
+The global leaderboard uses a Pages Function (`/api/scores`) and the table `space_scores` in the D1 database `raiku-arcade-leaderboard`, which it shares with the other Raiku games. `wrangler.jsonc` binds it as `DB`, so no dashboard step is needed. For a new database, put its id in `wrangler.jsonc` and apply the schema once:
 
-1. Install Wrangler and log in:
-
-   ```bash
-   npm install -g wrangler
-   wrangler login
-   ```
-
-2. Create the D1 database (note the `database_id` printed in the output):
-
-   ```bash
-   wrangler d1 create ryku-space
-   ```
-
-3. Apply the schema to the remote database:
-
-   ```bash
-   wrangler d1 execute ryku-space --remote --file=./schema.sql
-   ```
-
-4. Bind the database to the Pages project: Cloudflare Dashboard → **Workers & Pages** → project `ryku-space` → **Settings** → **Bindings** → **Add** → **D1 database**:
-
-   | Field | Value |
-   | --- | --- |
-   | Variable name | `DB` (must be exactly `DB`) |
-   | D1 database | `ryku-space` |
-
-5. Save, then **Redeploy** the project so the binding takes effect.
+```bash
+npx wrangler d1 execute raiku-arcade-leaderboard --remote --file=./schema.sql
+```
 
 Until this is done, the GLOBAL tab in the game disables itself and the network badge shows `OFFLINE`, while the LOCAL tab keeps working.
 

@@ -1,0 +1,12 @@
+{
+  "name": "ryku-space",
+  "compatibility_date": "2026-09-12",
+  "pages_build_output_dir": ".",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "raiku-arcade-leaderboard",
+      "database_id": "1053cdca-888e-433d-bb03-e6c85eddef33"
+    }
+  ]
+}
