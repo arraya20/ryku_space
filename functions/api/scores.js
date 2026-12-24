@@ -19,6 +19,28 @@ function tooMany(request, now = Date.now()) {
   return false;
 }
 
+// The top list is kept at Cloudflare's edge for 30 seconds, so a busy board costs one query per half minute.
+// A cache that fails or is missing never breaks the board.
+const TOP_ROWS = 25;
+const boardKey = (request) => new URL('/__board/top', request.url).href;
+
+async function topScores(request, db) {
+  const cache = globalThis.caches?.default;
+  try {
+    const hit = await cache?.match(boardKey(request));
+    if (hit) return await hit.json();
+  } catch (_) { /* Read the database instead. */ }
+  const { results } = await db
+    .prepare('SELECT id, name, score, wave, mode, date FROM space_scores ORDER BY score DESC, wave DESC, date ASC LIMIT ?')
+    .bind(TOP_ROWS)
+    .all();
+  const rows = results || [];
+  try {
+    await cache?.put(boardKey(request), Response.json(rows, { headers: { 'cache-control': 'public, s-maxage=30' } }));
+  } catch (_) { /* The next request reads the database again. */ }
+  return rows;
+}
+
 const cleanName = (value) => String(value ?? '')
   .toUpperCase()
   .replace(/[^A-Z0-9 _-]/g, '')
@@ -62,14 +84,11 @@ export async function onRequestGet({ env, request }) {
   const limit = Math.min(Math.max(parseInt(new URL(request.url).searchParams.get('limit') || '5', 10) || 5, 1), 25);
   let results;
   try {
-    ({ results } = await env.DB
-    .prepare('SELECT id, name, score, wave, mode, date FROM space_scores ORDER BY score DESC, wave DESC, date ASC LIMIT ?')
-    .bind(limit)
-    .all());
+    results = await topScores(request, env.DB);
   } catch (_) {
     return json({ error: 'Storage failed' }, 503);
   }
-  return json({ scores: (results || []).map((row) => ({
+  return json({ scores: results.slice(0, limit).map((row) => ({
     id: String(row.id),
     name: String(row.name || 'PILOT'),
     score: Math.floor(row.score),
@@ -125,6 +144,8 @@ export async function onRequestPost({ env, request }) {
       .bind(MAX_ROWS)
       .run();
 
+    // Players see their own new score at once.
+    try { await globalThis.caches?.default.delete(boardKey(request)); } catch (_) { /* It expires by itself. */ }
     return json({ ok: true, id, rank: (rank?.better || 0) + 1 }, 201);
   } catch (error) {
     return json({ error: 'Storage failed' }, 500);

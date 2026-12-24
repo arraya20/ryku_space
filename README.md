@@ -74,3 +74,5 @@ npx playwright install chromium
 - [x] GitHub Actions CI runs validation and smoke tests
 - [x] Live global leaderboard via Pages Functions + D1
 - [x] Custom domain configured in Cloudflare
+
+Leaderboard results are cached at Cloudflare's edge for 30 seconds. A newly stored score clears them, so players see their own score at once; a row removed by hand can stay visible for up to 30 seconds.
